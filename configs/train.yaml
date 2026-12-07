@@ -1,0 +1,31 @@
+# Configuración del entrenamiento del clasificador de intents.
+experiment_name: support-intent
+registered_model_name: support-intent
+
+data:
+  raw_glob: "data/raw/**/*.csv"
+  text_column: instruction
+  label_column: intent
+  test_size: 0.2
+  random_state: 42
+  # Letras de la columna `flags` a excluir del entrenamiento (ver la dataset card
+  # de Bitext para su significado). Útil para simular drift más adelante:
+  # entrenar sin cierto registro de lenguaje y luego mandarlo en producción.
+  exclude_flags: []
+  min_rows: 1000
+  min_rows_per_class: 50
+
+model:
+  tfidf:
+    ngram_range: [1, 2]
+    min_df: 2
+    sublinear_tf: true
+  logreg:
+    C: 10.0
+    max_iter: 2000
+
+quality_gate:
+  # Un modelo por debajo de este F1 macro no se registra (y el job sale con código 1).
+  min_f1_macro: 0.90
+  # Para reemplazar al champion, el nuevo modelo debe superarlo por al menos esto.
+  min_improvement: 0.0

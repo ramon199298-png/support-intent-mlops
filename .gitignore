@@ -1,0 +1,19 @@
+# Entorno
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Datos: se descargan con `make data`, no se versionan en git
+data/*
+!data/.gitkeep
+
+# MLflow local (si se usa sin el servidor)
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Secretos
+.env
+.cache/
