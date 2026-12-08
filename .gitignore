@@ -17,3 +17,7 @@ mlflow.db
 # Secretos
 .env
 .cache/
+
+# Fase 2: artefactos de build e instalador descargado
+serving/build/
+infra/k8s/.cache/

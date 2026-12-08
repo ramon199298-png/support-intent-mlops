@@ -1,0 +1,38 @@
+# Plantilla del InferenceService. scripts/k8s/deploy.sh reemplaza los __PLACEHOLDERS__.
+# Modo Knative: cada cambio de spec crea una revisión nueva y permite canary
+# (canaryTrafficPercent) y escalado a cero (minReplicas: 0).
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: support-intent
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: support-intent-mlops
+  annotations:
+    ai.mlops/model-version: "__MODEL_VERSION__"
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 3
+    scaleMetric: concurrency
+    scaleTarget: 10
+    canaryTrafficPercent: __CANARY__
+    containers:
+      - name: kserve-container
+        image: __IMAGE__
+        imagePullPolicy: IfNotPresent
+        env:
+          - name: MODEL_VERSION
+            value: "__MODEL_VERSION__"
+        ports:
+          - containerPort: 8080
+            protocol: TCP
+        readinessProbe:
+          httpGet:
+            path: /v1/models/support-intent
+        resources:
+          requests:
+            cpu: 100m
+            memory: 384Mi
+          limits:
+            memory: 768Mi
